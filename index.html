@@ -408,6 +408,97 @@ header {
   height: 108px;
 }
 
+/* CATEGORY VISIBILITY MANAGER */
+.category-manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+.category-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--bg-champagne);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+}
+.category-toggle-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.category-toggle-name {
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.category-toggle-status {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.switch-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.switch-label input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch-slider {
+  width: 46px;
+  height: 24px;
+  background: #ccc;
+  border-radius: 24px;
+  position: relative;
+  transition: background 0.25s ease;
+}
+.switch-slider::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.25s ease;
+}
+.switch-label input:checked + .switch-slider {
+  background: var(--text-dark);
+}
+.switch-label input:checked + .switch-slider::after {
+  transform: translateX(22px);
+}
+.manager-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.manager-btn {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px 18px;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid var(--text-dark);
+}
+.manager-btn.primary {
+  background: var(--text-dark);
+  color: #fff;
+}
+.manager-btn.secondary {
+  background: transparent;
+  color: var(--text-dark);
+}
+
 /* CONTACTO */
 .contact-options-list {
   display: flex;
@@ -668,8 +759,8 @@ header {
 }
 .detail-thumbs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 .detail-thumb {
   width: 100%;
@@ -677,7 +768,7 @@ header {
   object-fit: cover;
   cursor: pointer;
   border: 1px solid transparent;
-  opacity: 0.7;
+  opacity: 0.72;
   transition: all 0.2s ease;
   background: #f0ece7;
 }
@@ -1027,6 +1118,7 @@ footer {
         <span>COMPRAR</span>
         <span>&rsaquo;</span>
       </button>
+      <button type="button" class="drawer-item" onclick="openCategoryManager()">VISIBILIDAD CATEGORÍAS</button>
       <button type="button" class="drawer-item" onclick="openModal('storyModal')">NUESTRA HISTORIA</button>
       <button type="button" class="drawer-item" onclick="openModal('originModal')">HECHO EN BARRANQUILLA</button>
       <button type="button" class="drawer-item" onclick="openModal('contactModal')">CONTACTO</button>
@@ -1093,6 +1185,23 @@ footer {
     <span class="read-story-link">LEER HISTORIA COMPLETA</span>
   </div>
 </section>
+
+<!-- MODAL: VISIBILIDAD DE CATEGORÍAS -->
+<div class="generic-modal" id="categoryManagerModal">
+  <button type="button" class="detail-close" onclick="closeModal('categoryManagerModal')">&times;</button>
+  <div class="modal-container">
+    <h2>Visibilidad de Categorías</h2>
+    <div class="founders-subtitle" style="text-align: center;">CONTROL DE CATÁLOGO (GUARDADO LOCAL)</div>
+    <div class="modal-body-text" style="text-align: center;">
+      <p>Activa o desactiva qué categorías aparecen en la portada, en el menú COMPRAR y en los resultados de búsqueda.</p>
+    </div>
+    <div class="category-manager-list" id="categoryManagerList"></div>
+    <div class="manager-actions">
+      <button type="button" class="manager-btn primary" onclick="setAllCategoriesVisible(true)">Mostrar Todas</button>
+      <button type="button" class="manager-btn secondary" onclick="resetCategoriesDefault()">Restablecer Por Defecto</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODALES -->
 <div class="generic-modal" id="storyModal">
@@ -1244,6 +1353,7 @@ footer {
     <div class="footer-col">
       <h4>Compañía</h4>
       <ul>
+        <li><button type="button" onclick="openCategoryManager()">Visibilidad de Categorías</button></li>
         <li><button type="button" onclick="openModal('storyModal')">Nuestra Historia</button></li>
         <li><button type="button" onclick="openModal('originModal')">Hecho en Barranquilla</button></li>
         <li><button type="button" onclick="openModal('termsModal')">Privacidad & Términos</button></li>
@@ -1290,7 +1400,10 @@ footer {
 <div class="toast-msg" id="toastMsg">Artículo agregado al carrito</div>
 
 <script>
-const categories = [
+const CATEGORY_VISIBILITY_KEY = 'savelle_category_visibility_v1';
+const CART_STORAGE_KEY = 'savelle_cart_v1';
+
+const defaultCategories = [
   { name: "Sets", label: "SETS", subtitle: "Conjuntos Coordinados", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80", visible: true },
   { name: "Vestidos", label: "VESTIDOS", subtitle: "Ver Colección", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80", visible: true },
   { name: "Faldas", label: "FALDAS", subtitle: "Ver Colección", img: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=80", visible: true },
@@ -1302,114 +1415,129 @@ const categories = [
   { name: "Fragancias", label: "FRAGANCIAS", subtitle: "Alta Perfumería", img: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=800&q=80", visible: true }
 ];
 
-const EXTRA_GALLERY_POOL = [
-  "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80"
+function loadCategoriesWithVisibility() {
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(CATEGORY_VISIBILITY_KEY) || '{}');
+  } catch (e) {
+    saved = {};
+  }
+  return defaultCategories.map(cat => ({
+    ...cat,
+    visible: typeof saved[cat.name] === 'boolean' ? saved[cat.name] : cat.visible
+  }));
+}
+
+let categories = loadCategoriesWithVisibility();
+
+function saveCategoryVisibility() {
+  const map = {};
+  categories.forEach(c => { map[c.name] = c.visible; });
+  localStorage.setItem(CATEGORY_VISIBILITY_KEY, JSON.stringify(map));
+}
+
+/* Cada producto tiene exactamente 2 fotos propias (sin galería compartida entre categorías) */
+const products = [
+  // SETS
+  { id: 100, name: "Set Falda & Crop-Top Lino", category: "Sets", price: 340000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"], description: "Conjunto coordinado de falda midi y crop-top de líneas puras.", materials: "100% Lino europeo.", available: true, visible: true },
+  { id: 101, name: "Set Short & Blusa Fresca", category: "Sets", price: 290000, photos: ["https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80"], description: "Dúo sofisticado de short sastrero con blusa de corte fluido.", materials: "Lino y viscosa.", available: true, visible: true },
+  { id: 102, name: "Set Pantalón Palazzo & Top Satén", category: "Sets", price: 390000, photos: ["https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"], description: "Pantalón ancho y top coordinado de seda satinada.", materials: "Satén pesado y lino.", available: true, visible: true },
+  { id: 103, name: "Set Lino Monocromo Champagne", category: "Sets", price: 360000, photos: ["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80"], description: "Look completo de dos piezas minimalistas.", materials: "100% Lino olan.", available: true, visible: true },
+  { id: 104, name: "Set Falda Larga & Top Corsetero", category: "Sets", price: 375000, photos: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80"], description: "Elegancia de alta gama en un solo look.", materials: "Lino sastrero.", available: true, visible: true },
+  { id: 105, name: "Set Short & Crop-Top Marfil", category: "Sets", price: 280000, photos: ["https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Lujo veraniego fresco y artesanal.", materials: "Algodón y lino.", available: true, visible: true },
+  { id: 106, name: "Set Sastrero Pantalón & Chaleco", category: "Sets", price: 410000, photos: ["https://images.unsplash.com/photo-1584370848042-9a00b809a473?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80"], description: "Sastrería femenina de vanguardia.", materials: "Crepe sastrero.", available: false, visible: true },
+  { id: 107, name: "Set Resort Flotante", category: "Sets", price: 320000, photos: ["https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1502716119720-b23a93e5fb1b?auto=format&fit=crop&w=600&q=80"], description: "Movimiento orgánico y frescura costera.", materials: "Gasa de lino.", available: true, visible: true },
+  { id: 108, name: "Set Noche Minimal Gold", category: "Sets", price: 420000, photos: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80"], description: "Brillo atenuado de altísima sofisticación.", materials: "Satén de seda.", available: true, visible: true },
+
+  // FRAGANCIAS
+  { id: 64, name: "Body Splash SAVÉLLE (Firma de Marca)", category: "Fragancias", price: 180000, photos: ["https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80"], description: "Aroma insignia de la boutique SAVÉLLE.", materials: "Body Splash Hidratante 250ml.", available: true, visible: true, featured: true },
+  { id: 65, name: "Perfume SAVÉLLE L'Or", category: "Fragancias", price: 380000, photos: ["https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80"], description: "Notas florales blancas con fondo ambarino.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
+  { id: 66, name: "Fragancia Esencia de Lino", category: "Fragancias", price: 340000, photos: ["https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=600&q=80"], description: "Inspirada en la brisa y elegancia de Barranquilla.", materials: "Eau de Parfum 100ml.", available: true, visible: true },
+  { id: 67, name: "Perfume Nuit Blanche", category: "Fragancias", price: 410000, photos: ["https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80"], description: "Notas intensas de almizcle, jazmín y sándalo.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
+  { id: 68, name: "Fragancia Rose Sensation", category: "Fragancias", price: 360000, photos: ["https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80"], description: "Extracto delicado de rosas de Bulgaria.", materials: "Eau de Parfum 100ml.", available: true, visible: true },
+  { id: 69, name: "Perfume Gold Elixir", category: "Fragancias", price: 430000, photos: ["https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80"], description: "Aroma oriental amaderado con destellos dorados.", materials: "Extracto de perfume 100ml.", available: false, visible: true },
+  { id: 70, name: "Fragancia Citrus Mambo", category: "Fragancias", price: 310000, photos: ["https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80"], description: "Notas cítricas chispeantes de bergamota.", materials: "Eau de Toilette 100ml.", available: true, visible: true },
+  { id: 71, name: "Perfume Velvet Musk", category: "Fragancias", price: 390000, photos: ["https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=600&q=80"], description: "Suavidad aterciopelada de almizcle blanco.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
+  { id: 72, name: "Perfume Pure Essence", category: "Fragancias", price: 350000, photos: ["https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80"], description: "La pureza minimalista embotellada.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
+
+  // VESTIDOS
+  { id: 1, name: "Vestido Lino Champagne", category: "Vestidos", price: 280000, photos: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80"], description: "Vestido largo de silueta fluida confeccionado artesanalmente.", materials: "100% Lino europeo.", available: true, visible: true },
+  { id: 2, name: "Vestido Midi Seda Marfil", category: "Vestidos", price: 320000, photos: ["https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1550639525-c97d455acf70?auto=format&fit=crop&w=600&q=80"], description: "Corte midi con caída sutil y tirantes finos.", materials: "Seda sintética mate.", available: true, visible: true },
+  { id: 3, name: "Vestido Gala Nude", category: "Vestidos", price: 450000, photos: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80"], description: "Elegante vestido largo para ocasiones especiales.", materials: "Satén de alta costura.", available: false, visible: true },
+  { id: 4, name: "Vestido Túnica Playera", category: "Vestidos", price: 210000, photos: ["https://images.unsplash.com/photo-1502716119720-b23a93e5fb1b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80"], description: "Diseño fresco y relajado en lino olan.", materials: "100% Lino liviano.", available: true, visible: true },
+  { id: 5, name: "Vestido Cruzado Rose", category: "Vestidos", price: 295000, photos: ["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80"], description: "Estilo cruzado ajustable con lazo lateral.", materials: "Mezcla de lino y viscosa.", available: true, visible: true },
+  { id: 6, name: "Vestido Minimal Negro", category: "Vestidos", price: 310000, photos: ["https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80"], description: "Silueta estructurada de líneas puras.", materials: "Crepe sastrero premium.", available: true, visible: true },
+  { id: 7, name: "Vestido Halter Ivory", category: "Vestidos", price: 270000, photos: ["https://images.unsplash.com/photo-1550639525-c97d455acf70?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1502716119720-b23a93e5fb1b?auto=format&fit=crop&w=600&q=80"], description: "Cuello halter con espalda descubierta.", materials: "Lino elastizado.", available: true, visible: true },
+  { id: 8, name: "Vestido Asimétrico Gold", category: "Vestidos", price: 340000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80"], description: "Corte único con un solo hombro descubierto.", materials: "Satén pesado mate.", available: true, visible: true },
+  { id: 9, name: "Vestido Bohemio Chic", category: "Vestidos", price: 260000, photos: ["https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80"], description: "Detalles artesanales en costura.", materials: "Algodón y lino.", available: true, visible: true },
+
+  // FALDAS
+  { id: 10, name: "Falda Midi Lujo", category: "Faldas", price: 190000, photos: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1618244972963-fb516776962f?auto=format&fit=crop&w=600&q=80"], description: "Falda midi con caída impecable.", materials: "Lino y viscosa.", available: true, visible: true },
+  { id: 11, name: "Falda Larga Sastrera", category: "Faldas", price: 220000, photos: ["https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80"], description: "Corte recto con abertura trasera.", materials: "100% Lino pesado.", available: true, visible: true },
+  { id: 12, name: "Falda Corta Plizada", category: "Faldas", price: 150000, photos: ["https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Plizado fino con pretina estructurada.", materials: "Seda sintética.", available: true, visible: true },
+  { id: 13, name: "Falda Oversize Crepe", category: "Faldas", price: 205000, photos: ["https://images.unsplash.com/photo-1618244972963-fb516776962f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"], description: "Estilo moderno y cómodo.", materials: "Crepe suave.", available: true, visible: true },
+  { id: 14, name: "Falda Cruzada Veraniega", category: "Faldas", price: 175000, photos: ["https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80"], description: "Ligera y fresca con nudo lateral.", materials: "Lino olan.", available: true, visible: true },
+  { id: 15, name: "Falda Tubo Minimal", category: "Faldas", price: 185000, photos: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80"], description: "Diseño clásico de oficina elegante.", materials: "Algodón elastizado.", available: false, visible: true },
+  { id: 16, name: "Falda Asimétrica Lino", category: "Faldas", price: 210000, photos: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1618244972963-fb516776962f?auto=format&fit=crop&w=600&q=80"], description: "Bajo escalonado y fluido.", materials: "100% Lino.", available: true, visible: true },
+  { id: 17, name: "Falda Satén Champagne", category: "Faldas", price: 230000, photos: ["https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80"], description: "Brillo sutil al caminar.", materials: "Satén fluido.", available: true, visible: true },
+  { id: 18, name: "Falda Estructurada Marfil", category: "Faldas", price: 195000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"], description: "Estructura firme con bolsillos ocultos.", materials: "Lino sastrero.", available: true, visible: true },
+
+  // CROP-TOPS
+  { id: 19, name: "Crop-Top Seda Marfil", category: "Crop-tops", price: 140000, photos: ["https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80"], description: "Diseño minimalista de líneas limpias.", materials: "Seda sintética mate.", available: true, visible: true },
+  { id: 20, name: "Crop-Top Lino Asimétrico", category: "Crop-tops", price: 130000, photos: ["https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=600&q=80"], description: "Tirante único estructurado.", materials: "100% Lino.", available: true, visible: true },
+  { id: 21, name: "Crop-Top Corset Nude", category: "Crop-tops", price: 165000, photos: ["https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80"], description: "Varillas internas de soporte sutil.", materials: "Lino y algodón.", available: true, visible: true },
+  { id: 22, name: "Crop-Top Escote Halter", category: "Crop-tops", price: 125000, photos: ["https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80"], description: "Frescura y elegancia urbana.", materials: "Viscosa premium.", available: true, visible: true },
+  { id: 23, name: "Top Tubo Minimalista", category: "Crop-tops", price: 110000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80"], description: "Básico esencial de alta costura.", materials: "Algodón peinado.", available: true, visible: true },
+  { id: 24, name: "Crop-Top con Lazo", category: "Crop-tops", price: 145000, photos: ["https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=600&q=80"], description: "Detalle de lazo ajustable en espalda.", materials: "Lino olan.", available: true, visible: true },
+  { id: 25, name: "Crop-Top Texturizado", category: "Crop-tops", price: 155000, photos: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Tejido con relieve sutil.", materials: "Algodón texturizado.", available: true, visible: true },
+  { id: 26, name: "Crop-Top Satén Gold", category: "Crop-tops", price: 170000, photos: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80"], description: "Acabado brillante elegante.", materials: "Satén.", available: false, visible: true },
+  { id: 27, name: "Crop-Top Off-Shoulder", category: "Crop-tops", price: 135000, photos: ["https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80"], description: "Hombros descubiertos romántico.", materials: "Lino suave.", available: true, visible: true },
+
+  // PANTALONES
+  { id: 28, name: "Pantalón Fluido Palazzo", category: "Pantalones", price: 230000, photos: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80"], description: "Corte ancho con movimiento fluido.", materials: "Lino olan liviano.", available: true, visible: true },
+  { id: 29, name: "Pantalón Sastrero Ivo", category: "Pantalones", price: 250000, photos: ["https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1584370848042-9a00b809a473?auto=format&fit=crop&w=600&q=80"], description: "Pinzas frontales y caída recta.", materials: "Crepe sastrero.", available: true, visible: true },
+  { id: 30, name: "Pantalón Wide Leg Lino", category: "Pantalones", price: 240000, photos: ["https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"], description: "Pretina alta estructurada.", materials: "100% Lino.", available: true, visible: true },
+  { id: 31, name: "Pantalón Slim High-Rise", category: "Pantalones", price: 215000, photos: ["https://images.unsplash.com/photo-1584370848042-9a00b809a473?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"], description: "Estilo entallado de tiro alto.", materials: "Algodón y elastano.", available: true, visible: true },
+  { id: 32, name: "Pantalón Cónico Champagne", category: "Pantalones", price: 225000, photos: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80"], description: "Diseño elegante y versátil.", materials: "Lino y viscosa.", available: true, visible: true },
+  { id: 33, name: "Pantalón Casual Pleat", category: "Pantalones", price: 235000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80"], description: "Con pliegues frontales decorativos.", materials: "Lino suave.", available: true, visible: true },
+  { id: 34, name: "Pantalón Cargo Lujo", category: "Pantalones", price: 260000, photos: ["https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1584370848042-9a00b809a473?auto=format&fit=crop&w=600&q=80"], description: "Bolsillos discretos de alta gama.", materials: "Lino sastrero pesado.", available: false, visible: true },
+  { id: 35, name: "Pantalón Relaxed Fit", category: "Pantalones", price: 205000, photos: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"], description: "Comodidad absoluta con estilo.", materials: "Viscosa.", available: true, visible: true },
+  { id: 36, name: "Pantalón Palazzo Satinado", category: "Pantalones", price: 280000, photos: ["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"], description: "Movimiento y brillo sofisticado.", materials: "Satén fluido.", available: true, visible: true },
+
+  // SHORTS
+  { id: 37, name: "Short Lino Estructurado", category: "Shorts", price: 160000, photos: ["https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80"], description: "Short sastrero de corte impecable.", materials: "100% Lino local.", available: true, visible: true },
+  { id: 38, name: "Short Tiro Alto Marfil", category: "Shorts", price: 150000, photos: ["https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Con pinzas y presillas para cinturón.", materials: "Lino y algodón.", available: true, visible: true },
+  { id: 39, name: "Short Casual Nude", category: "Shorts", price: 140000, photos: ["https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80"], description: "Ideal para días cálidos de verano.", materials: "Viscosa lino.", available: true, visible: true },
+  { id: 40, name: "Short Sastrero con Lazo", category: "Shorts", price: 170000, photos: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80"], description: "Incluye cinturón de tela ajustable.", materials: "Lino sastrero.", available: true, visible: true },
+  { id: 41, name: "Short Deportivo Lujo", category: "Shorts", price: 130000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80"], description: "Corte relajado y cómodo.", materials: "Algodón premium.", available: true, visible: true },
+  { id: 42, name: "Short Plizado Champagne", category: "Shorts", price: 165000, photos: ["https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Detalle de tablones frontales.", materials: "Crepe.", available: true, visible: true },
+  { id: 43, name: "Short Lino Negro", category: "Shorts", price: 155000, photos: ["https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80"], description: "Esencial nocturno fresco.", materials: "100% Lino.", available: false, visible: true },
+  { id: 44, name: "Short Cintura Ajustable", category: "Shorts", price: 145000, photos: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80"], description: "Elástico posterior oculto.", materials: "Lino olan.", available: true, visible: true },
+  { id: 45, name: "Short Tailored Gold", category: "Shorts", price: 180000, photos: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80"], description: "Botonadura metálica exclusiva.", materials: "Lino pesado.", available: true, visible: true },
+
+  // BLUSAS
+  { id: 46, name: "Blusa Encaje Sensual", category: "Blusas", price: 180000, photos: ["https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80"], description: "Detalles en encaje fino y transparencias sutiles.", materials: "Encaje chantilly y algodón.", available: true, visible: true },
+  { id: 47, name: "Blusa Lino Oversize", category: "Blusas", price: 195000, photos: ["https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80"], description: "Corte amplio con mangas abullonadas.", materials: "100% Lino europeo.", available: true, visible: true },
+  { id: 48, name: "Blusa Cuello V Satén", category: "Blusas", price: 210000, photos: ["https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Caída sedosa y elegante.", materials: "Satén mate.", available: true, visible: true },
+  { id: 49, name: "Blusa Romántica Volantes", category: "Blusas", price: 185000, photos: ["https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80"], description: "Detalle de volantes en hombros.", materials: "Algodón y lino.", available: true, visible: true },
+  { id: 50, name: "Blusa Minimalista Marfil", category: "Blusas", price: 160000, photos: ["https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80"], description: "Diseño limpio sin cuello.", materials: "Viscosa.", available: true, visible: true },
+  { id: 51, name: "Blusa Manga Larga Lino", category: "Blusas", price: 200000, photos: ["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80"], description: "Puños estructurados con botón nácar.", materials: "100% Lino.", available: true, visible: true },
+  { id: 52, name: "Blusa Escote Bardot", category: "Blusas", price: 175000, photos: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80"], description: "Hombros al descubierto refinados.", materials: "Algodón elastizado.", available: false, visible: true },
+  { id: 53, name: "Blusa Transparencia Chic", category: "Blusas", price: 190000, photos: ["https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"], description: "Efecto gasa de alta costura.", materials: "Gasa de seda sintética.", available: true, visible: true },
+  { id: 54, name: "Blusa Cruzada Elegance", category: "Blusas", price: 215000, photos: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80"], description: "Cruzado frontal con ajuste lateral.", materials: "Satén fluido.", available: true, visible: true },
+
+  // ACCESORIOS
+  { id: 55, name: "Cinturón Cuero Minimal", category: "Accesorios", price: 95000, photos: ["https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80"], description: "Accesorio en cuero genuino con hebilla metálica.", materials: "100% Cuero bovino.", available: true, visible: true },
+  { id: 56, name: "Bolso Tote de Lino & Cuero", category: "Accesorios", price: 320000, photos: ["https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80"], description: "Bolso espacioso hecho a mano.", materials: "Lino y asas de cuero.", available: true, visible: true },
+  { id: 57, name: "Sandalias Planas de Lujo", category: "Accesorios", price: 210000, photos: ["https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80"], description: "Sandalias de tiras finas en cuero.", materials: "Cuero genuino.", available: true, visible: true },
+  { id: 58, name: "Fajón Sastrero Ancho", category: "Accesorios", price: 120000, photos: ["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80"], description: "Fajón estilizador de cintura.", materials: "Lino sastrero reforzado.", available: true, visible: true },
+  { id: 59, name: "Bolso Clutch de Mano", category: "Accesorios", price: 240000, photos: ["https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80"], description: "Clutch rígido con cierre magnético dorado.", materials: "Satén y herrajes metálicos.", available: true, visible: true },
+  { id: 60, name: "Sandalias Tacón Bajo Nude", category: "Accesorios", price: 280000, photos: ["https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=600&q=80"], description: "Tacón cómodo y elegante para eventos.", materials: "Cuero napa.", available: false, visible: true },
+  { id: 61, name: "Correa Fina Dorada", category: "Accesorios", price: 85000, photos: ["https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80"], description: "Cinto delgado con hebilla minimalista.", materials: "Cuero y aleación.", available: true, visible: true },
+  { id: 62, name: "Bolso Bandolera Minimal", category: "Accesorios", price: 290000, photos: ["https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80"], description: "Bolso compacto con correa ajustable.", materials: "100% Cuero bovino.", available: true, visible: true },
+  { id: 63, name: "Fajón Corsetero de Lino", category: "Accesorios", price: 135000, photos: ["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80"], description: "Fajón con cordones ajustables.", materials: "Lino y ojales metálicos.", available: true, visible: true }
 ];
 
-const rawProducts = [
-  { id: 100, name: "Set Falda & Crop-Top Lino", category: "Sets", price: 340000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Conjunto coordinado de falda midi y crop-top de líneas puras.", materials: "100% Lino europeo.", available: true, visible: true },
-  { id: 101, name: "Set Short & Blusa Fresca", category: "Sets", price: 290000, img: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80", description: "Dúo sofisticado de short sastrero con blusa de corte fluido.", materials: "Lino y viscosa.", available: true, visible: true },
-  { id: 102, name: "Set Pantalón Palazzo & Top Satén", category: "Sets", price: 390000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Pantalón ancho y top coordinado de seda satinada.", materials: "Satén pesado y lino.", available: true, visible: true },
-  { id: 103, name: "Set Lino Monocromo Champagne", category: "Sets", price: 360000, img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", description: "Look completo de dos piezas minimalistas.", materials: "100% Lino olan.", available: true, visible: true },
-  { id: 104, name: "Set Falda Larga & Top Corsetero", category: "Sets", price: 375000, img: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", description: "Elegancia de alta gama en un solo look.", materials: "Lino sastrero.", available: true, visible: true },
-  { id: 105, name: "Set Short & Crop-Top Marfil", category: "Sets", price: 280000, img: "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", description: "Lujo veraniego fresco y artesanal.", materials: "Algodón y lino.", available: true, visible: true },
-  { id: 106, name: "Set Sastrero Pantalón & Chaleco", category: "Sets", price: 410000, img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80", description: "Sastrería femenina de vanguardia.", materials: "Crepe sastrero.", available: false, visible: true },
-  { id: 107, name: "Set Resort Flotante", category: "Sets", price: 320000, img: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80", description: "Movimiento orgánico y frescura costera.", materials: "Gasa de lino.", available: true, visible: true },
-  { id: 108, name: "Set Noche Minimal Gold", category: "Sets", price: 420000, img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", description: "Brillo atenuado de altísima sofisticación.", materials: "Satén de seda.", available: true, visible: true },
-
-  { id: 64, name: "Body Splash SAVÉLLE (Firma de Marca)", category: "Fragancias", price: 180000, img: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80", description: "Aroma insignia de la boutique SAVÉLLE.", materials: "Body Splash Hidratante 250ml.", available: true, visible: true, featured: true },
-  { id: 65, name: "Perfume SAVÉLLE L'Or", category: "Fragancias", price: 380000, img: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80", description: "Notas florales blancas con fondo ambarino.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
-  { id: 66, name: "Fragancia Esencia de Lino", category: "Fragancias", price: 340000, img: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80", description: "Inspirada en la brisa y elegancia de Barranquilla.", materials: "Eau de Parfum 100ml.", available: true, visible: true },
-  { id: 67, name: "Perfume Nuit Blanche", category: "Fragancias", price: 410000, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80", description: "Notas intensas de almizcle, jazmín y sándalo.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
-  { id: 68, name: "Fragancia Rose Sensation", category: "Fragancias", price: 360000, img: "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=600&q=80", description: "Extracto delicado de rosas de Bulgaria.", materials: "Eau de Parfum 100ml.", available: true, visible: true },
-  { id: 69, name: "Perfume Gold Elixir", category: "Fragancias", price: 430000, img: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80", description: "Aroma oriental amaderado con destellos dorados.", materials: "Extracto de perfume 100ml.", available: false, visible: true },
-  { id: 70, name: "Fragancia Citrus Mambo", category: "Fragancias", price: 310000, img: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80", description: "Notas cítricas chispeantes de bergamota.", materials: "Eau de Toilette 100ml.", available: true, visible: true },
-  { id: 71, name: "Perfume Velvet Musk", category: "Fragancias", price: 390000, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80", description: "Suavidad aterciopelada de almizcle blanco.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
-  { id: 72, name: "Perfume Pure Essence", category: "Fragancias", price: 350000, img: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80", description: "La pureza minimalista embotellada.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
-
-  { id: 1, name: "Vestido Lino Champagne", category: "Vestidos", price: 280000, img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80", description: "Vestido largo de silueta fluida confeccionado artesanalmente.", materials: "100% Lino europeo.", available: true, visible: true },
-  { id: 2, name: "Vestido Midi Seda Marfil", category: "Vestidos", price: 320000, img: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80", description: "Corte midi con caída sutil y tirantes finos.", materials: "Seda sintética mate.", available: true, visible: true },
-  { id: 3, name: "Vestido Gala Nude", category: "Vestidos", price: 450000, img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", description: "Elegante vestido largo para ocasiones especiales.", materials: "Satén de alta costura.", available: false, visible: true },
-  { id: 4, name: "Vestido Túnica Playera", category: "Vestidos", price: 210000, img: "https://images.unsplash.com/photo-1502716119720-b23a93e5fb1b?auto=format&fit=crop&w=600&q=80", description: "Diseño fresco y relajado en lino olan.", materials: "100% Lino liviano.", available: true, visible: true },
-  { id: 5, name: "Vestido Cruzado Rose", category: "Vestidos", price: 295000, img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", description: "Estilo cruzado ajustable con lazo lateral.", materials: "Mezcla de lino y viscosa.", available: true, visible: true },
-  { id: 6, name: "Vestido Minimal Negro", category: "Vestidos", price: 310000, img: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80", description: "Silueta estructurada de líneas puras.", materials: "Crepe sastrero premium.", available: true, visible: true },
-  { id: 7, name: "Vestido Halter Ivory", category: "Vestidos", price: 270000, img: "https://images.unsplash.com/photo-1550639525-c97d455acf70?auto=format&fit=crop&w=600&q=80", description: "Cuello halter con espalda descubierta.", materials: "Lino elastizado.", available: true, visible: true },
-  { id: 8, name: "Vestido Asimétrico Gold", category: "Vestidos", price: 340000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Corte único con un solo hombro descubierto.", materials: "Satén pesado mate.", available: true, visible: true },
-  { id: 9, name: "Vestido Bohemio Chic", category: "Vestidos", price: 260000, img: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80", description: "Detalles artesanales en costura.", materials: "Algodón y lino.", available: true, visible: true },
-
-  { id: 10, name: "Falda Midi Lujo", category: "Faldas", price: 190000, img: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", description: "Falda midi con caída impecable.", materials: "Lino y viscosa.", available: true, visible: true },
-  { id: 11, name: "Falda Larga Sastrera", category: "Faldas", price: 220000, img: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80", description: "Corte recto con abertura trasera.", materials: "100% Lino pesado.", available: true, visible: true },
-  { id: 12, name: "Falda Corta Plizada", category: "Faldas", price: 150000, img: "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80", description: "Plizado fino con pretina estructurada.", materials: "Seda sintética.", available: true, visible: true },
-  { id: 13, name: "Falda Oversize Crepe", category: "Faldas", price: 205000, img: "https://images.unsplash.com/photo-1618244972963-fb516776962f?auto=format&fit=crop&w=600&q=80", description: "Estilo moderno y cómodo.", materials: "Crepe suave.", available: true, visible: true },
-  { id: 14, name: "Falda Cruzada Veraniega", category: "Faldas", price: 175000, img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", description: "Ligera y fresca con nudo lateral.", materials: "Lino olan.", available: true, visible: true },
-  { id: 15, name: "Falda Tubo Minimal", category: "Faldas", price: 185000, img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80", description: "Diseño clásico de oficina elegante.", materials: "Algodón elastizado.", available: false, visible: true },
-  { id: 16, name: "Falda Asimétrica Lino", category: "Faldas", price: 210000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Bajo escalonado y fluido.", materials: "100% Lino.", available: true, visible: true },
-  { id: 17, name: "Falda Satén Champagne", category: "Faldas", price: 230000, img: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80", description: "Brillo sutil al caminar.", materials: "Satén fluido.", available: true, visible: true },
-  { id: 18, name: "Falda Estructurada Marfil", category: "Faldas", price: 195000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Estructura firme con bolsillos ocultos.", materials: "Lino sastrero.", available: true, visible: true },
-
-  { id: 19, name: "Crop-Top Seda Marfil", category: "Crop-tops", price: 140000, img: "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", description: "Diseño minimalista de líneas limpias.", materials: "Seda sintética mate.", available: true, visible: true },
-  { id: 20, name: "Crop-Top Lino Asimétrico", category: "Crop-tops", price: 130000, img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80", description: "Tirante único estructurado.", materials: "100% Lino.", available: true, visible: true },
-  { id: 21, name: "Crop-Top Corset Nude", category: "Crop-tops", price: 165000, img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", description: "Varillas internas de soporte sutil.", materials: "Lino y algodón.", available: true, visible: true },
-  { id: 22, name: "Crop-Top Escote Halter", category: "Crop-tops", price: 125000, img: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=600&q=80", description: "Frescura y elegancia urbana.", materials: "Viscosa premium.", available: true, visible: true },
-  { id: 23, name: "Top Tubo Minimalista", category: "Crop-tops", price: 110000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Básico esencial de alta costura.", materials: "Algodón peinado.", available: true, visible: true },
-  { id: 24, name: "Crop-Top con Lazo", category: "Crop-tops", price: 145000, img: "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", description: "Detalle de lazo ajustable en espalda.", materials: "Lino olan.", available: true, visible: true },
-  { id: 25, name: "Crop-Top Texturizado", category: "Crop-tops", price: 155000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Tejido con relieve sutil.", materials: "Algodón texturizado.", available: true, visible: true },
-  { id: 26, name: "Crop-Top Satén Gold", category: "Crop-tops", price: 170000, img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", description: "Acabado brillante elegante.", materials: "Satén.", available: false, visible: true },
-  { id: 27, name: "Crop-Top Off-Shoulder", category: "Crop-tops", price: 135000, img: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80", description: "Hombros descubiertos romántico.", materials: "Lino suave.", available: true, visible: true },
-
-  { id: 28, name: "Pantalón Fluido Palazzo", category: "Pantalones", price: 230000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Corte ancho con movimiento fluido.", materials: "Lino olan liviano.", available: true, visible: true },
-  { id: 29, name: "Pantalón Sastrero Ivo", category: "Pantalones", price: 250000, img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80", description: "Pinzas frontales y caída recta.", materials: "Crepe sastrero.", available: true, visible: true },
-  { id: 30, name: "Pantalón Wide Leg Lino", category: "Pantalones", price: 240000, img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80", description: "Pretina alta estructurada.", materials: "100% Lino.", available: true, visible: true },
-  { id: 31, name: "Pantalón Slim High-Rise", category: "Pantalones", price: 215000, img: "https://images.unsplash.com/photo-1584370848042-9a00b809a473?auto=format&fit=crop&w=600&q=80", description: "Estilo entallado de tiro alto.", materials: "Algodón y elastano.", available: true, visible: true },
-  { id: 32, name: "Pantalón Cónico Champagne", category: "Pantalones", price: 225000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Diseño elegante y versátil.", materials: "Lino y viscosa.", available: true, visible: true },
-  { id: 33, name: "Pantalón Casual Pleat", category: "Pantalones", price: 235000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Con pliegues frontales decorativos.", materials: "Lino suave.", available: true, visible: true },
-  { id: 34, name: "Pantalón Cargo Lujo", category: "Pantalones", price: 260000, img: "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80", description: "Bolsillos discretos de alta gama.", materials: "Lino sastrero pesado.", available: false, visible: true },
-  { id: 35, name: "Pantalón Relaxed Fit", category: "Pantalones", price: 205000, img: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", description: "Comodidad absoluta con estilo.", materials: "Viscosa.", available: true, visible: true },
-  { id: 36, name: "Pantalón Palazzo Satinado", category: "Pantalones", price: 280000, img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", description: "Movimiento y brillo sofisticado.", materials: "Satén fluido.", available: true, visible: true },
-
-  { id: 37, name: "Short Lino Estructurado", category: "Shorts", price: 160000, img: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=600&q=80", description: "Short sastrero de corte impecable.", materials: "100% Lino local.", available: true, visible: true },
-  { id: 38, name: "Short Tiro Alto Marfil", category: "Shorts", price: 150000, img: "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80", description: "Con pinzas y presillas para cinturón.", materials: "Lino y algodón.", available: true, visible: true },
-  { id: 39, name: "Short Casual Nude", category: "Shorts", price: 140000, img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", description: "Ideal para días cálidos de verano.", materials: "Viscosa lino.", available: true, visible: true },
-  { id: 40, name: "Short Sastrero con Lazo", category: "Shorts", price: 170000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Incluye cinturón de tela ajustable.", materials: "Lino sastrero.", available: true, visible: true },
-  { id: 41, name: "Short Deportivo Lujo", category: "Shorts", price: 130000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Corte relajado y cómodo.", materials: "Algodón premium.", available: true, visible: true },
-  { id: 42, name: "Short Plizado Champagne", category: "Shorts", price: 165000, img: "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", description: "Detalle de tablones frontales.", materials: "Crepe.", available: true, visible: true },
-  { id: 43, name: "Short Lino Negro", category: "Shorts", price: 155000, img: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80", description: "Esencial nocturno fresco.", materials: "100% Lino.", available: false, visible: true },
-  { id: 44, name: "Short Cintura Ajustable", category: "Shorts", price: 145000, img: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", description: "Elástico posterior oculto.", materials: "Lino olan.", available: true, visible: true },
-  { id: 45, name: "Short Tailored Gold", category: "Shorts", price: 180000, img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80", description: "Botonadura metálica exclusiva.", materials: "Lino pesado.", available: true, visible: true },
-
-  { id: 46, name: "Blusa Encaje Sensual", category: "Blusas", price: 180000, img: "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80", description: "Detalles en encaje fino y transparencias sutiles.", materials: "Encaje chantilly y algodón.", available: true, visible: true },
-  { id: 47, name: "Blusa Lino Oversize", category: "Blusas", price: 195000, img: "https://images.unsplash.com/photo-1534126511673-b6899657816a?auto=format&fit=crop&w=600&q=80", description: "Corte amplio con mangas abullonadas.", materials: "100% Lino europeo.", available: true, visible: true },
-  { id: 48, name: "Blusa Cuello V Satén", category: "Blusas", price: 210000, img: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80", description: "Caída sedosa y elegante.", materials: "Satén mate.", available: true, visible: true },
-  { id: 49, name: "Blusa Romántica Volantes", category: "Blusas", price: 185000, img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", description: "Detalle de volantes en hombros.", materials: "Algodón y lino.", available: true, visible: true },
-  { id: 50, name: "Blusa Minimalista Marfil", category: "Blusas", price: 160000, img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80", description: "Diseño limpio sin cuello.", materials: "Viscosa.", available: true, visible: true },
-  { id: 51, name: "Blusa Manga Larga Lino", category: "Blusas", price: 200000, img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", description: "Puños estructurados con botón nácar.", materials: "100% Lino.", available: true, visible: true },
-  { id: 52, name: "Blusa Escote Bardot", category: "Blusas", price: 175000, img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80", description: "Hombros al descubierto refinados.", materials: "Algodón elastizado.", available: false, visible: true },
-  { id: 53, name: "Blusa Transparencia Chic", category: "Blusas", price: 190000, img: "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=600&q=80", description: "Efecto gasa de alta costura.", materials: "Gasa de seda sintética.", available: true, visible: true },
-  { id: 54, name: "Blusa Cruzada Elegance", category: "Blusas", price: 215000, img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", description: "Cruzado frontal con ajuste lateral.", materials: "Satén fluido.", available: true, visible: true },
-
-  { id: 55, name: "Cinturón Cuero Minimal", category: "Accesorios", price: 95000, img: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80", description: "Accesorio en cuero genuino con hebilla metálica.", materials: "100% Cuero bovino.", available: true, visible: true },
-  { id: 56, name: "Bolso Tote de Lino & Cuero", category: "Accesorios", price: 320000, img: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80", description: "Bolso espacioso hecho a mano.", materials: "Lino y asas de cuero.", available: true, visible: true },
-  { id: 57, name: "Sandalias Planas de Lujo", category: "Accesorios", price: 210000, img: "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=600&q=80", description: "Sandalias de tiras finas en cuero.", materials: "Cuero genuino.", available: true, visible: true },
-  { id: 58, name: "Fajón Sastrero Ancho", category: "Accesorios", price: 120000, img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80", description: "Fajón estilizador de cintura.", materials: "Lino sastrero reforzado.", available: true, visible: true },
-  { id: 59, name: "Bolso Clutch de Mano", category: "Accesorios", price: 240000, img: "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=600&q=80", description: "Clutch rígido con cierre magnético dorado.", materials: "Satén y herrajes metálicos.", available: true, visible: true },
-  { id: 60, name: "Sandalias Tacón Bajo Nude", category: "Accesorios", price: 280000, img: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80", description: "Tacón cómodo y elegante para eventos.", materials: "Cuero napa.", available: false, visible: true },
-  { id: 61, name: "Correa Fina Dorada", category: "Accesorios", price: 85000, img: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=600&q=80", description: "Cinto delgado con hebilla minimalista.", materials: "Cuero y aleación.", available: true, visible: true },
-  { id: 62, name: "Bolso Bandolera Minimal", category: "Accesorios", price: 290000, img: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80", description: "Bolso compacto con correa ajustable.", materials: "100% Cuero bovino.", available: true, visible: true },
-  { id: 63, name: "Fajón Corsetero de Lino", category: "Accesorios", price: 135000, img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80", description: "Fajón con cordones ajustables.", materials: "Lino y ojales metálicos.", available: true, visible: true }
-];
-
-const products = rawProducts.map((p, idx) => ({
-  ...p,
-  gallery: [
-    EXTRA_GALLERY_POOL[idx % EXTRA_GALLERY_POOL.length],
-    EXTRA_GALLERY_POOL[(idx + 1) % EXTRA_GALLERY_POOL.length],
-    EXTRA_GALLERY_POOL[(idx + 2) % EXTRA_GALLERY_POOL.length]
-  ]
-}));
-
-const CART_STORAGE_KEY = 'savelle_cart_v1';
 let cart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
 let selectedSize = 'S';
 let currentDetailProductId = null;
@@ -1442,20 +1570,78 @@ function renderCategoriesUI() {
   const visibleCats = categories.filter(c => c.visible);
 
   const drawerList = document.getElementById('drawerCategoryList');
-  drawerList.innerHTML = visibleCats.map(c =>
-    `<button type="button" class="drawer-item" onclick="filterCategory('${c.name}')">${c.label}</button>`
-  ).join('');
+  drawerList.innerHTML = visibleCats.length
+    ? visibleCats.map(c =>
+        `<button type="button" class="drawer-item" onclick="filterCategory('${c.name}')">${c.label}</button>`
+      ).join('')
+    : '<p style="font-size:0.78rem; color:var(--text-muted); padding:12px 0;">Todas las categorías están ocultas.</p>';
 
   const homeGrid = document.getElementById('homeCategoriesGrid');
-  homeGrid.innerHTML = visibleCats.map(c => `
-    <div class="category-card" onclick="filterCategory('${c.name}')">
-      <img src="${c.img}" alt="${c.label}" loading="lazy" decoding="async">
-      <div class="category-card-overlay">
-        <h3>${c.label}</h3>
-        <span>${c.subtitle}</span>
+  homeGrid.innerHTML = visibleCats.length
+    ? visibleCats.map(c => `
+        <div class="category-card" onclick="filterCategory('${c.name}')">
+          <img src="${c.img}" alt="${c.label}" loading="lazy" decoding="async">
+          <div class="category-card-overlay">
+            <h3>${c.label}</h3>
+            <span>${c.subtitle}</span>
+          </div>
+        </div>
+      `).join('')
+    : '<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">No hay categorías visibles. Abre "Visibilidad de Categorías" para activarlas.</p>';
+}
+
+function renderCategoryManager() {
+  const container = document.getElementById('categoryManagerList');
+  container.innerHTML = categories.map(cat => `
+    <div class="category-toggle-row">
+      <div class="category-toggle-meta">
+        <span class="category-toggle-name">${cat.label}</span>
+        <span class="category-toggle-status" id="catStatus_${cat.name}">${cat.visible ? 'Visible en tienda' : 'Oculta en tienda'}</span>
       </div>
+      <label class="switch-label" aria-label="Alternar visibilidad de ${cat.label}">
+        <input type="checkbox" ${cat.visible ? 'checked' : ''} onchange="toggleCategoryVisibility('${cat.name}', this.checked)">
+        <span class="switch-slider"></span>
+      </label>
     </div>
   `).join('');
+}
+
+function openCategoryManager() {
+  renderCategoryManager();
+  openModal('categoryManagerModal');
+}
+
+function toggleCategoryVisibility(catName, isVisible) {
+  const cat = categories.find(c => c.name === catName);
+  if (!cat) return;
+  cat.visible = Boolean(isVisible);
+  saveCategoryVisibility();
+  renderCategoriesUI();
+
+  const statusEl = document.getElementById(`catStatus_${catName}`);
+  if (statusEl) statusEl.innerText = cat.visible ? 'Visible en tienda' : 'Oculta en tienda';
+
+  const currentTitle = document.getElementById('catalogTitle').innerText;
+  if (collectionSection.classList.contains('active') && currentTitle === cat.label && !cat.visible) {
+    resetToHome();
+  }
+  showToast(`${cat.label}: ${cat.visible ? 'visible' : 'oculta'}`);
+}
+
+function setAllCategoriesVisible(value) {
+  categories.forEach(c => { c.visible = value; });
+  saveCategoryVisibility();
+  renderCategoriesUI();
+  renderCategoryManager();
+  showToast(value ? 'Todas las categorías visibles' : 'Categorías actualizadas');
+}
+
+function resetCategoriesDefault() {
+  categories = defaultCategories.map(c => ({ ...c }));
+  saveCategoryVisibility();
+  renderCategoriesUI();
+  renderCategoryManager();
+  showToast('Visibilidad restablecida');
 }
 
 function syncOverlay() {
@@ -1612,13 +1798,14 @@ function renderProducts(items) {
   }
 
   items.forEach(product => {
+    const mainPhoto = product.photos[0];
     const card = document.createElement('div');
     card.className = `product-card ${!product.available ? 'sold-out' : ''}`;
     card.onclick = () => openProductDetail(product.id);
 
     card.innerHTML = `
       <div class="product-img-wrapper">
-        <img src="${product.img}" alt="${product.name}" loading="lazy" decoding="async">
+        <img src="${mainPhoto}" alt="${product.name}" loading="lazy" decoding="async">
         ${product.featured ? '<div class="featured-badge">Firma SAVÉLLE</div>' : ''}
         ${!product.available ? '<div class="sold-out-badge">Agotado</div>' : ''}
       </div>
@@ -1680,10 +1867,7 @@ function openProductDetail(productId) {
   currentDetailProductId = productId;
   selectedSize = 'S';
 
-  const extra = Array.isArray(product.gallery) ? product.gallery.slice(0, 3) : [];
-  const photos = [product.img, ...extra];
-  while (photos.length < 4) photos.push(product.img);
-
+  const photos = product.photos.slice(0, 2);
   const sizes = ['XS', 'S', 'M', 'L', 'XL'];
 
   document.getElementById('detailContainer').innerHTML = `
@@ -1693,7 +1877,7 @@ function openProductDetail(productId) {
       </div>
       <div class="detail-thumbs">
         ${photos.map((src, i) => `
-          <img src="${src}" alt="${product.name} vista ${i + 1}" class="detail-thumb ${i === 0 ? 'active' : ''}" onclick="changeDetailImage('${src}', this)">
+          <img src="${src}" alt="${product.name} foto ${i + 1}" class="detail-thumb ${i === 0 ? 'active' : ''}" onclick="changeDetailImage('${src}', this)">
         `).join('')}
       </div>
     </div>
@@ -1762,7 +1946,7 @@ function addToCartFromDetail(productId) {
   const cartItemId = `${productId}-${selectedSize}`;
   const existing = cart.find(item => item.cartItemId === cartItemId);
   if (existing) existing.qty++;
-  else cart.push({ id: prod.id, name: prod.name, price: prod.price, img: prod.img, cartItemId, size: selectedSize, qty: 1 });
+  else cart.push({ id: prod.id, name: prod.name, price: prod.price, img: prod.photos[0], cartItemId, size: selectedSize, qty: 1 });
 
   saveCart();
   updateCartUI();
