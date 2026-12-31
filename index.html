@@ -1389,7 +1389,7 @@ const products = [
       XS: { visible: true, available: false },
       S:  { visible: true, available: true },
       M:  { visible: true, available: true },
-      L:  { visible: true, available: false },
+      L:  { visible: true, available: true },
       XL: { visible: true, available: false }
     },
     description: "Conjunto coordinado de falda larga y crop-top.",
@@ -1410,11 +1410,11 @@ const products = [
       XS: { visible: true, available: false },
       S:  { visible: true, available: true },
       M:  { visible: true, available: true },
-      L:  { visible: true, available: false },
+      L:  { visible: true, available: true },
       XL: { visible: true, available: false }
     },
-    description: "falda corta con blusa.",
-    materials: "Lino, guipiure y viscosa.",
+    description: "falda corta con crop top.",
+    materials: "guipiure.",
     available: true,
     visible: true
   },
@@ -1428,7 +1428,13 @@ const products = [
       { name: "Negro", hex: "#1c1c1c", photos: ["setgenovanegro.jpg", "setgenovanegro1.jpg", "setgenovanegro2.jpg"] },
       { name: "Rojo Vino", hex: "#822637", photos: ["setgenovarojo.jpg", "setgenovarojo1.jpg", "setgenovarojo2.jpg"] }
     ],
-    sizes: { ...defaultSizes },
+    sizes: {
+      XS: { visible: true, available: false },
+      S:  { visible: true, available: true },
+      M:  { visible: true, available: true },
+      L:  { visible: true, available: false },
+      XL: { visible: true, available: false }
+           },
     description: "Pantalón ancho y top coordinado.",
     materials: "Satén pesado y lino.",
     available: true,
@@ -1550,7 +1556,7 @@ const products = [
       XS: { visible: true, available: false },
       S:  { visible: true, available: true },
       M:  { visible: true, available: true },
-      L:  { visible: true, available: false },
+      L:  { visible: true, available: true },
       XL: { visible: true, available: false }
     },
     description: "Vestido corto confeccionado artesanalmente.",
@@ -1571,7 +1577,7 @@ const products = [
       XS: { visible: true, available: false },
       S:  { visible: true, available: true },
       M:  { visible: true, available: true },
-      L:  { visible: true, available: false },
+      L:  { visible: true, available: true },
       XL: { visible: true, available: false }
     },
     description: "Corte midi con caída sutil y tirantes finos.",
