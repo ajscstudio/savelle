@@ -408,97 +408,6 @@ header {
   height: 108px;
 }
 
-/* CATEGORY VISIBILITY MANAGER */
-.category-manager-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 24px;
-}
-.category-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  background: var(--bg-champagne);
-  border: 1px solid rgba(197, 160, 89, 0.35);
-}
-.category-toggle-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.category-toggle-name {
-  font-size: 0.85rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  font-weight: 500;
-}
-.category-toggle-status {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-.switch-label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-.switch-label input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-.switch-slider {
-  width: 46px;
-  height: 24px;
-  background: #ccc;
-  border-radius: 24px;
-  position: relative;
-  transition: background 0.25s ease;
-}
-.switch-slider::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  top: 3px;
-  left: 3px;
-  transition: transform 0.25s ease;
-}
-.switch-label input:checked + .switch-slider {
-  background: var(--text-dark);
-}
-.switch-label input:checked + .switch-slider::after {
-  transform: translateX(22px);
-}
-.manager-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 24px;
-  flex-wrap: wrap;
-}
-.manager-btn {
-  flex: 1;
-  min-width: 180px;
-  padding: 12px 18px;
-  font-size: 0.72rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  cursor: pointer;
-  border: 1px solid var(--text-dark);
-}
-.manager-btn.primary {
-  background: var(--text-dark);
-  color: #fff;
-}
-.manager-btn.secondary {
-  background: transparent;
-  color: var(--text-dark);
-}
-
 /* CONTACTO */
 .contact-options-list {
   display: flex;
@@ -808,6 +717,49 @@ header {
   text-transform: uppercase;
   font-weight: 500;
 }
+
+/* SELECTOR DE COLOR ESTILIZADO */
+.selected-color-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  font-weight: 400;
+}
+.color-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.color-swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.18);
+  padding: 3px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.color-swatch-btn:hover {
+  transform: scale(1.08);
+}
+.color-swatch-btn.selected {
+  border-color: var(--text-dark);
+  box-shadow: 0 0 0 1px var(--accent-gold);
+}
+.color-swatch-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+}
+
 .size-guide-btn {
   background: none;
   border: none;
@@ -838,11 +790,20 @@ header {
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
+  position: relative;
 }
 .size-btn.selected {
   border-color: var(--text-dark);
   background: var(--text-dark);
   color: #fff;
+}
+.size-btn.sold-out-size {
+  opacity: 0.45;
+  border-color: #ddd;
+  color: #999;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: #f5f3f0;
 }
 .size-guide-box {
   display: none;
@@ -1118,7 +1079,6 @@ footer {
         <span>COMPRAR</span>
         <span>&rsaquo;</span>
       </button>
-      <button type="button" class="drawer-item" onclick="openCategoryManager()">VISIBILIDAD CATEGORÍAS</button>
       <button type="button" class="drawer-item" onclick="openModal('storyModal')">NUESTRA HISTORIA</button>
       <button type="button" class="drawer-item" onclick="openModal('originModal')">HECHO EN BARRANQUILLA</button>
       <button type="button" class="drawer-item" onclick="openModal('contactModal')">CONTACTO</button>
@@ -1185,23 +1145,6 @@ footer {
     <span class="read-story-link">LEER HISTORIA COMPLETA</span>
   </div>
 </section>
-
-<!-- MODAL: VISIBILIDAD DE CATEGORÍAS -->
-<div class="generic-modal" id="categoryManagerModal">
-  <button type="button" class="detail-close" onclick="closeModal('categoryManagerModal')">&times;</button>
-  <div class="modal-container">
-    <h2>Visibilidad de Categorías</h2>
-    <div class="founders-subtitle" style="text-align: center;">CONTROL DE CATÁLOGO (GUARDADO LOCAL)</div>
-    <div class="modal-body-text" style="text-align: center;">
-      <p>Activa o desactiva qué categorías aparecen en la portada, en el menú COMPRAR y en los resultados de búsqueda.</p>
-    </div>
-    <div class="category-manager-list" id="categoryManagerList"></div>
-    <div class="manager-actions">
-      <button type="button" class="manager-btn primary" onclick="setAllCategoriesVisible(true)">Mostrar Todas</button>
-      <button type="button" class="manager-btn secondary" onclick="resetCategoriesDefault()">Restablecer Por Defecto</button>
-    </div>
-  </div>
-</div>
 
 <!-- MODALES -->
 <div class="generic-modal" id="storyModal">
@@ -1353,7 +1296,6 @@ footer {
     <div class="footer-col">
       <h4>Compañía</h4>
       <ul>
-        <li><button type="button" onclick="openCategoryManager()">Visibilidad de Categorías</button></li>
         <li><button type="button" onclick="openModal('storyModal')">Nuestra Historia</button></li>
         <li><button type="button" onclick="openModal('originModal')">Hecho en Barranquilla</button></li>
         <li><button type="button" onclick="openModal('termsModal')">Privacidad & Términos</button></li>
@@ -1400,9 +1342,9 @@ footer {
 <div class="toast-msg" id="toastMsg">Artículo agregado al carrito</div>
 
 <script>
-const CATEGORY_VISIBILITY_KEY = 'savelle_category_visibility_v1';
 const CART_STORAGE_KEY = 'savelle_cart_v1';
 
+/* VISIBILIDAD DE CATEGORÍAS (Solo editable desde aquí en el código) */
 const defaultCategories = [
   { name: "Sets", label: "SETS", subtitle: "Conjuntos Coordinados", img: "fondosets.jpg", visible: true },
   { name: "Vestidos", label: "VESTIDOS", subtitle: "Ver Colección", img: "setibiza1.jpg", visible: true },
@@ -1415,32 +1357,59 @@ const defaultCategories = [
   { name: "Fragancias", label: "FRAGANCIAS", subtitle: "Alta Perfumería", img: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=800&q=80", visible: false }
 ];
 
-function loadCategoriesWithVisibility() {
-  let saved = {};
-  try {
-    saved = JSON.parse(localStorage.getItem(CATEGORY_VISIBILITY_KEY) || '{}');
-  } catch (e) {
-    saved = {};
-  }
-  return defaultCategories.map(cat => ({
-    ...cat,
-    visible: typeof saved[cat.name] === 'boolean' ? saved[cat.name] : cat.visible
-  }));
-}
+let categories = defaultCategories;
 
-let categories = loadCategoriesWithVisibility();
-
-function saveCategoryVisibility() {
-  const map = {};
-  categories.forEach(c => { map[c.name] = c.visible; });
-  localStorage.setItem(CATEGORY_VISIBILITY_KEY, JSON.stringify(map));
-}
-
-/* Cada producto tiene exactamente 2 fotos propias (sin galería compartida entre categorías) */
+/*
+  CÓMO EDITAR COLORES Y TALLAS DE CADA PRODUCTO:
+  - colors: arreglo de objetos { name: "Azul Marino", hex: "#1d2a44", photos: ["foto1.jpg", "foto2.jpg"] }
+    Al dar clic en la bolita del color, se actualizan las 2 fotos mostradas en el detalle.
+  - sizes: objeto por talla con { visible: true/false, available: true/false }
+    Si visible es false, la talla no aparece. Si available es false, sale tachada y deshabilitada.
+*/
 const products = [
   // SETS
-  { id: 100, name: "Set Praga", category: "Sets", price: 270000, photos: ["setpraga1.jpg", "setpraga2.jpg"], description: "Conjunto coordinado de falda larga y crop-top.", materials: "100% Lino.", available: true, visible: true },
-  { id: 101, name: "Set Siena", category: "Sets", price: 200000, photos: ["setsiena1.jpg", "setsiena2.jpg"], description: "falda corta con blusa.", materials: "Lino, guipiure y viscosa.", available: true, visible: true },
+  {
+    id: 100,
+    name: "Set Praga",
+    category: "Sets",
+    price: 270000,
+    photos: ["setpraga1.jpg", "setpraga2.jpg"],
+    colors: [
+      { name: "Azul Marino", hex: "#1d2a44", photos: ["setpraga1.jpg", "setpraga2.jpg"] }
+    ],
+    sizes: {
+      XS: { visible: true, available: true },
+      S:  { visible: true, available: true },
+      M:  { visible: true, available: true },
+      L:  { visible: true, available: true },
+      XL: { visible: true, available: true }
+    },
+    description: "Conjunto coordinado de falda larga y crop-top.",
+    materials: "100% Lino.",
+    available: true,
+    visible: true
+  },
+  {
+    id: 101,
+    name: "Set Siena",
+    category: "Sets",
+    price: 200000,
+    photos: ["setsiena1.jpg", "setsiena2.jpg"],
+    colors: [
+      { name: "Marfil", hex: "#f4efe9", photos: ["setsiena1.jpg", "setsiena2.jpg"] }
+    ],
+    sizes: {
+      XS: { visible: true, available: true },
+      S:  { visible: true, available: true },
+      M:  { visible: true, available: true },
+      L:  { visible: true, available: true },
+      XL: { visible: true, available: true }
+    },
+    description: "falda corta con blusa.",
+    materials: "Lino, guipiure y viscosa.",
+    available: true,
+    visible: true
+  },
   { id: 102, name: "Set Pantalón Palazzo & Top Satén", category: "Sets", price: 390000, photos: ["https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"], description: "Pantalón ancho y top coordinado de seda satinada.", materials: "Satén pesado y lino.", available: true, visible: false },
   { id: 103, name: "Set Lino Monocromo Champagne", category: "Sets", price: 360000, photos: ["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80"], description: "Look completo de dos piezas minimalistas.", materials: "100% Lino olan.", available: true, visible: false },
   { id: 104, name: "Set Falda Larga & Top Corsetero", category: "Sets", price: 375000, photos: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80"], description: "Elegancia de alta gama en un solo look.", materials: "Lino sastrero.", available: true, visible: false },
@@ -1461,8 +1430,48 @@ const products = [
   { id: 72, name: "Perfume Pure Essence", category: "Fragancias", price: 350000, photos: ["https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80"], description: "La pureza minimalista embotellada.", materials: "Extracto de perfume 100ml.", available: true, visible: true },
 
   // VESTIDOS
-  { id: 1, name: "Milan", category: "Vestidos", price: 220000, photos: ["setmilan1.jpg", "setmilan2.jpg"], description: "Vestido corto confeccionado artesanalmente.", materials: "tela de encaje floral.", available: true, visible: true },
-  { id: 2, name: "ibiza", category: "Vestidos", price: 230000, photos: ["setibiza1.jpg", "setibiza2.jpg"], description: "Corte midi con caída sutil y tirantes finos.", materials: "tela de ojalillo.", available: true, visible: true },
+  {
+    id: 1,
+    name: "Milan",
+    category: "Vestidos",
+    price: 220000,
+    photos: ["setmilan1.jpg", "setmilan2.jpg"],
+    colors: [
+      { name: "Marfil", hex: "#f4efe9", photos: ["setmilan1.jpg", "setmilan2.jpg"] }
+    ],
+    sizes: {
+      XS: { visible: true, available: true },
+      S:  { visible: true, available: true },
+      M:  { visible: true, available: true },
+      L:  { visible: true, available: true },
+      XL: { visible: true, available: true }
+    },
+    description: "Vestido corto confeccionado artesanalmente.",
+    materials: "tela de encaje floral.",
+    available: true,
+    visible: true
+  },
+  {
+    id: 2,
+    name: "ibiza",
+    category: "Vestidos",
+    price: 230000,
+    photos: ["setibiza1.jpg", "setibiza2.jpg"],
+    colors: [
+      { name: "Blanco", hex: "#ffffff", photos: ["setibiza1.jpg", "setibiza2.jpg"] }
+    ],
+    sizes: {
+      XS: { visible: true, available: true },
+      S:  { visible: true, available: true },
+      M:  { visible: true, available: true },
+      L:  { visible: true, available: true },
+      XL: { visible: true, available: true }
+    },
+    description: "Corte midi con caída sutil y tirantes finos.",
+    materials: "tela de ojalillo.",
+    available: true,
+    visible: true
+  },
   { id: 3, name: "Vestido Gala Nude", category: "Vestidos", price: 450000, photos: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80"], description: "Elegante vestido largo para ocasiones especiales.", materials: "Satén de alta costura.", available: false, visible: false },
   { id: 4, name: "Vestido Túnica Playera", category: "Vestidos", price: 210000, photos: ["https://images.unsplash.com/photo-1502716119720-b23a93e5fb1b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80"], description: "Diseño fresco y relajado en lino olan.", materials: "100% Lino liviano.", available: true, visible: false },
   { id: 5, name: "Vestido Cruzado Rose", category: "Vestidos", price: 295000, photos: ["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80", "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80"], description: "Estilo cruzado ajustable con lazo lateral.", materials: "Mezcla de lino y viscosa.", available: true, visible: false },
@@ -1539,7 +1548,8 @@ const products = [
 ];
 
 let cart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
-let selectedSize = 'S';
+let selectedSize = '';
+let selectedColorIndex = 0;
 let currentDetailProductId = null;
 
 const openMenuBtn = document.getElementById('openMenuBtn');
@@ -1566,6 +1576,26 @@ function isCategoryVisible(catName) {
   return found ? found.visible !== false : true;
 }
 
+function getProductColors(product) {
+  if (Array.isArray(product.colors) && product.colors.length > 0) {
+    return product.colors;
+  }
+  return [];
+}
+
+function getProductSizesConfig(product) {
+  const defaultOrder = ['XS', 'S', 'M', 'L', 'XL'];
+  const config = product.sizes || {};
+  return defaultOrder.map(sz => {
+    const entry = config[sz];
+    return {
+      size: sz,
+      visible: entry && typeof entry.visible === 'boolean' ? entry.visible : true,
+      available: entry && typeof entry.available === 'boolean' ? entry.available : true
+    };
+  }).filter(item => item.visible);
+}
+
 function renderCategoriesUI() {
   const visibleCats = categories.filter(c => c.visible);
 
@@ -1587,61 +1617,7 @@ function renderCategoriesUI() {
           </div>
         </div>
       `).join('')
-    : '<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">No hay categorías visibles. Abre "Visibilidad de Categorías" para activarlas.</p>';
-}
-
-function renderCategoryManager() {
-  const container = document.getElementById('categoryManagerList');
-  container.innerHTML = categories.map(cat => `
-    <div class="category-toggle-row">
-      <div class="category-toggle-meta">
-        <span class="category-toggle-name">${cat.label}</span>
-        <span class="category-toggle-status" id="catStatus_${cat.name}">${cat.visible ? 'Visible en tienda' : 'Oculta en tienda'}</span>
-      </div>
-      <label class="switch-label" aria-label="Alternar visibilidad de ${cat.label}">
-        <input type="checkbox" ${cat.visible ? 'checked' : ''} onchange="toggleCategoryVisibility('${cat.name}', this.checked)">
-        <span class="switch-slider"></span>
-      </label>
-    </div>
-  `).join('');
-}
-
-function openCategoryManager() {
-  renderCategoryManager();
-  openModal('categoryManagerModal');
-}
-
-function toggleCategoryVisibility(catName, isVisible) {
-  const cat = categories.find(c => c.name === catName);
-  if (!cat) return;
-  cat.visible = Boolean(isVisible);
-  saveCategoryVisibility();
-  renderCategoriesUI();
-
-  const statusEl = document.getElementById(`catStatus_${catName}`);
-  if (statusEl) statusEl.innerText = cat.visible ? 'Visible en tienda' : 'Oculta en tienda';
-
-  const currentTitle = document.getElementById('catalogTitle').innerText;
-  if (collectionSection.classList.contains('active') && currentTitle === cat.label && !cat.visible) {
-    resetToHome();
-  }
-  showToast(`${cat.label}: ${cat.visible ? 'visible' : 'oculta'}`);
-}
-
-function setAllCategoriesVisible(value) {
-  categories.forEach(c => { c.visible = value; });
-  saveCategoryVisibility();
-  renderCategoriesUI();
-  renderCategoryManager();
-  showToast(value ? 'Todas las categorías visibles' : 'Categorías actualizadas');
-}
-
-function resetCategoriesDefault() {
-  categories = defaultCategories.map(c => ({ ...c }));
-  saveCategoryVisibility();
-  renderCategoriesUI();
-  renderCategoryManager();
-  showToast('Visibilidad restablecida');
+    : '<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">No hay categorías visibles.</p>';
 }
 
 function syncOverlay() {
@@ -1860,23 +1836,76 @@ function getSizeGuideContent(category) {
   `;
 }
 
+function renderDetailGallery(product, photos) {
+  const galleryPhotos = (photos && photos.length ? photos : product.photos).slice(0, 2);
+  const mainImg = document.getElementById('detailMainImg');
+  const thumbsWrap = document.getElementById('detailThumbs');
+
+  if (mainImg && galleryPhotos[0]) {
+    mainImg.src = galleryPhotos[0];
+  }
+  if (thumbsWrap) {
+    thumbsWrap.innerHTML = galleryPhotos.map((src, i) => `
+      <img src="${src}" alt="${product.name} foto ${i + 1}" class="detail-thumb ${i === 0 ? 'active' : ''}" onclick="changeDetailImage('${src}', this)">
+    `).join('');
+  }
+}
+
 function openProductDetail(productId) {
   const product = products.find(p => p.id === productId);
   if (!product) return;
 
   currentDetailProductId = productId;
-  selectedSize = 'S';
+  selectedColorIndex = 0;
 
-  const photos = product.photos.slice(0, 2);
-  const sizes = ['XS', 'S', 'M', 'L', 'XL'];
+  const colors = getProductColors(product);
+  const activeColor = colors[0] || null;
+  const initialPhotos = (activeColor && activeColor.photos && activeColor.photos.length)
+    ? activeColor.photos.slice(0, 2)
+    : product.photos.slice(0, 2);
+
+  const sizeOptions = getProductSizesConfig(product);
+  const firstAvailableSize = sizeOptions.find(s => s.available);
+  selectedSize = firstAvailableSize ? firstAvailableSize.size : '';
+  const hasAnySizeAvailable = Boolean(firstAvailableSize);
+
+  const colorSectionHtml = colors.length ? `
+    <div class="detail-section-row">
+      <span class="detail-section-title">Selecciona el Color</span>
+      <span class="selected-color-label" id="selectedColorLabel">${activeColor.name}</span>
+    </div>
+    <div class="color-selector">
+      ${colors.map((c, idx) => `
+        <button
+          type="button"
+          class="color-swatch-btn ${idx === 0 ? 'selected' : ''}"
+          title="${c.name}"
+          aria-label="Color ${c.name}"
+          onclick="selectColor(${idx}, this)">
+          <span class="color-swatch-inner" style="background-color: ${c.hex};"></span>
+        </button>
+      `).join('')}
+    </div>
+  ` : '';
+
+  const sizesHtml = sizeOptions.length
+    ? sizeOptions.map(szObj => `
+        <button
+          type="button"
+          class="size-btn ${szObj.size === selectedSize ? 'selected' : ''} ${!szObj.available ? 'sold-out-size' : ''}"
+          ${!szObj.available ? 'disabled title="Talla agotada"' : `onclick="selectSize('${szObj.size}', this)"`}>
+          ${szObj.size}
+        </button>
+      `).join('')
+    : '<p style="font-size:0.78rem; color:var(--text-muted);">No hay tallas disponibles.</p>';
 
   document.getElementById('detailContainer').innerHTML = `
     <div class="detail-gallery">
       <div class="detail-img-box">
-        <img id="detailMainImg" src="${photos[0]}" alt="${product.name}">
+        <img id="detailMainImg" src="${initialPhotos[0]}" alt="${product.name}">
       </div>
-      <div class="detail-thumbs">
-        ${photos.map((src, i) => `
+      <div class="detail-thumbs" id="detailThumbs">
+        ${initialPhotos.map((src, i) => `
           <img src="${src}" alt="${product.name} foto ${i + 1}" class="detail-thumb ${i === 0 ? 'active' : ''}" onclick="changeDetailImage('${src}', this)">
         `).join('')}
       </div>
@@ -1890,22 +1919,22 @@ function openProductDetail(productId) {
       <div class="detail-section-title">Materiales y Composición</div>
       <p class="detail-desc" style="margin-bottom: 15px;">${product.materials}</p>
 
+      ${colorSectionHtml}
+
       <div class="detail-section-row">
         <span class="detail-section-title">Selección de Talla</span>
         <button type="button" class="size-guide-btn" onclick="toggleSizeGuide()">Guía de tallas</button>
       </div>
 
       <div class="size-selector">
-        ${sizes.map(sz => `
-          <button type="button" class="size-btn ${sz === selectedSize ? 'selected' : ''}" onclick="selectSize('${sz}', this)">${sz}</button>
-        `).join('')}
+        ${sizesHtml}
       </div>
 
       <div class="size-guide-box" id="sizeGuideBox">
         ${getSizeGuideContent(product.category)}
       </div>
 
-      ${product.available
+      ${product.available && hasAnySizeAvailable
         ? `<button type="button" class="detail-add-btn" onclick="addToCartFromDetail(${product.id})">AGREGAR AL CARRITO</button>`
         : `<button type="button" class="detail-add-btn" style="background:#ccc; cursor:not-allowed;" disabled>PRODUCTO AGOTADO</button>`
       }
@@ -1914,6 +1943,24 @@ function openProductDetail(productId) {
 
   productDetailModal.classList.add('active');
   syncOverlay();
+}
+
+function selectColor(colorIndex, btnEl) {
+  const product = products.find(p => p.id === currentDetailProductId);
+  if (!product) return;
+
+  const colors = getProductColors(product);
+  const chosen = colors[colorIndex];
+  if (!chosen) return;
+
+  selectedColorIndex = colorIndex;
+  document.querySelectorAll('.color-swatch-btn').forEach(b => b.classList.remove('selected'));
+  if (btnEl) btnEl.classList.add('selected');
+
+  const labelEl = document.getElementById('selectedColorLabel');
+  if (labelEl) labelEl.innerText = chosen.name;
+
+  renderDetailGallery(product, chosen.photos);
 }
 
 function changeDetailImage(src, thumbEl) {
@@ -1942,16 +1989,38 @@ function closeProductDetail() {
 function addToCartFromDetail(productId) {
   const prod = products.find(p => p.id === productId);
   if (!prod || !prod.available) return;
+  if (!selectedSize) {
+    showToast('Esta prenda no tiene tallas disponibles');
+    return;
+  }
 
-  const cartItemId = `${productId}-${selectedSize}`;
+  const colors = getProductColors(prod);
+  const activeColor = colors[selectedColorIndex] || null;
+  const colorName = activeColor ? activeColor.name : '';
+  const itemImg = (activeColor && activeColor.photos && activeColor.photos[0])
+    ? activeColor.photos[0]
+    : prod.photos[0];
+
+  const cartItemId = `${productId}-${selectedSize}-${colorName || 'unico'}`;
   const existing = cart.find(item => item.cartItemId === cartItemId);
   if (existing) existing.qty++;
-  else cart.push({ id: prod.id, name: prod.name, price: prod.price, img: prod.photos[0], cartItemId, size: selectedSize, qty: 1 });
+  else {
+    cart.push({
+      id: prod.id,
+      name: prod.name,
+      price: prod.price,
+      img: itemImg,
+      cartItemId,
+      size: selectedSize,
+      color: colorName,
+      qty: 1
+    });
+  }
 
   saveCart();
   updateCartUI();
   closeProductDetail();
-  showToast(`Agregado (${selectedSize}) al carrito`);
+  showToast(colorName ? `Agregado (${colorName}, ${selectedSize})` : `Agregado (${selectedSize}) al carrito`);
 }
 
 function changeCartQty(cartItemId, delta) {
@@ -1994,7 +2063,9 @@ function updateCartUI() {
       <img src="${item.img}" alt="${item.name}">
       <div class="cart-item-details">
         <div style="font-size: 0.8rem; font-weight: 500;">${item.name}</div>
-        <div style="font-size: 0.75rem; color: #666;">Talla: ${item.size} | $${(item.price * item.qty).toLocaleString('es-CO')} COP</div>
+        <div style="font-size: 0.75rem; color: #666;">
+          ${item.color ? `Color: ${item.color} | ` : ''}Talla: ${item.size} | $${(item.price * item.qty).toLocaleString('es-CO')} COP
+        </div>
         <div class="cart-qty-controls">
           <button type="button" class="cart-qty-btn" onclick="changeCartQty('${item.cartItemId}', -1)">−</button>
           <span style="font-size:0.78rem;">${item.qty}</span>
@@ -2031,7 +2102,8 @@ function checkoutWhatsApp() {
   message += `👤 *Cliente:* ${clientName}\n`;
   message += `🛍️ *Detalle del Pedido:*\n`;
   cart.forEach(item => {
-    message += `• ${item.name} (Talla: ${item.size}) x${item.qty} — $${(item.price * item.qty).toLocaleString('es-CO')} COP\n`;
+    const colorText = item.color ? `Color: ${item.color}, ` : '';
+    message += `• ${item.name} (${colorText}Talla: ${item.size}) x${item.qty} — $${(item.price * item.qty).toLocaleString('es-CO')} COP\n`;
   });
   const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   message += `\n💳 *Total a Pagar:* $${totalPrice.toLocaleString('es-CO')} COP\n`;
